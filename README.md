@@ -2,6 +2,8 @@
 
 ![Preview of the dashboard (made-up station names, messages and place names)](docs/preview.png)
 
+<img src="docs/photo.jpg" alt="The dashboard running on a Times Frame (names and messages blurred)" width="320">
+
 A live dashboard (MeshCore relay and bot status, mesh chat, weather, headlines, extra pages on the bottom knob) for the Divoom Times Frame,
 drawn by a small computer on your network and shown on the frame by **our own program running on the frame**, instead of Divoom's app.
 
