@@ -1,4 +1,6 @@
-﻿# Signal Cave dashboard for the Divoom Times Frame
+# Signal Cave dashboard for the Divoom Times Frame
+
+![Preview of the dashboard (made-up station names, messages and place names)](docs/preview.png)
 
 A live dashboard (MeshCore relay and bot status, mesh chat, weather, headlines, extra pages on the bottom knob) for the Divoom Times Frame,
 drawn by a small computer on your network and shown on the frame by **our own program running on the frame**, instead of Divoom's app.
@@ -25,6 +27,18 @@ drawn by a small computer on your network and shown on the frame by **our own pr
 Optional local files from your own bot/counter service in `/run/bot-stats/` (`count`, `commands`, `last`, `health.json`, `health.csv`); without them those numbers show `--`.
 On the frame, put the address of the computer running `signalcave.py` in `/userdata/ours/chip.txt`.
 
+
+## Setup guide (advanced: needs USB `adb` access to the frame and some Linux comfort)
+1. **Back up the frame first.** Our program never deletes Divoom's files, but you should have your own backup before changing `/etc/rc.local`.
+2. **The always-on box** (any small Linux computer on the same network as the frame):
+   - `sudo apt install python3 python3-pil`, put Orbitron and Rajdhani `.ttf` files in `chip/fonts/`.
+   - Set the environment variables listed below, then run `python3 chip/signalcave.py` (or make it a systemd service). Test with `python3 chip/signalcave.py --selftest`, which draws one picture and prints the CPU cost. Check `http://<box>:8099/state.txt` in a browser.
+3. **Make the pre-drawn pieces** (on any computer with Python and Pillow), from the repository root: put your animation GIFs in `assets/`, then run `python tools/make_anim.py`, `make_clock.py`, `make_menu.py`, `make_banners.py`. They write raw image files to `frame/anim/`.
+4. **Install on the frame** (`adb` over USB): `adb push frame/. /userdata/ours/` (create the folder first, including the `anim` folder from step 3), `adb push` your voice clips into `/userdata/ours/sounds/` if you want them, and put the box's address in `/userdata/ours/chip.txt`. The frame only gives a limited shell, so see `frame/loop.sh` for the small agent we use to run commands (start it from `/etc/rc.local`).
+5. **Start at power-on:** add `/bin/sh /userdata/ours/boot.sh >/dev/null 2>&1 &` to `/etc/rc.local`, and create the file `/userdata/ours/dash.enabled`. To start it now: `sh /userdata/ours/ourdash.sh`.
+6. **Go back to Divoom's screen any time:** `sh /userdata/ours/ourdash-stop.sh`. Our program also hands the screen back by itself if it fails three times in a row.
+
+Knobs: top knob = brightness, press = settings menu (turn to move, press to select, turn to change, press to go back). Bottom knob = pages 2-5, press to return to the dashboard.
 ## Safety notes
 - Quiet hours: voice alerts stay silent 22:00-07:00 and one clip plays at a time. Speaker volume is capped (menu 100% = 60% of the hardware range) because full volume together with the full-brightness side light made our frame brown out on USB power.
 - Tested on one Times Frame with one firmware; paths and the Divoom start-up files differ between versions.
